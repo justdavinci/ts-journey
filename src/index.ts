@@ -51,3 +51,25 @@ const b = identity(42);
 
 console.log(a.toUpperCase());
 console.log(b.toFixed(2));
+
+// union types + narrowing (Day 3)
+function handle(status: Status) {
+    switch (status) {
+        case "loading":
+            console.log("loading...");
+            break;
+        case "success":
+            console.log("done!");
+            break;
+        // case "error":
+        //     console.log("failed");
+        //     break;
+        default:
+            const _exhaustive: never = status; // exhaustiveness check
+    };
+};
+
+handle("loading");
+
+
+
