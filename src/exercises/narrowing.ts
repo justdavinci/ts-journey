@@ -1,28 +1,3 @@
-// 18-12-2026
-interface User {
-    name: string;
-    age: number;
-};
-
-// use &, because it's type
-type Admin = User & { role: "admin"};
-
-const admin: Admin = {
-    name: "John",
-    age: 27,
-    role: "admin"
-};
-
-function firstElement<T>(arr: T[]): T | undefined {
-    return arr[0]
-};
-
-const nums = firstElement([1, 2, 3]); // type: <number>[] returns 1
-const strs = firstElement(["a", "b"]); // type: <string>[] returns "a"
-const empty = firstElement<number>([]); // type: ??? <T> explicit when TS can't infer correctly.
-
-console.log (nums, strs, empty);
-
 // 19-12-2026
 type Shape =
     | { kind: "circle"; radius: number }
@@ -222,4 +197,3 @@ console.log(handleError(new ApiError(429, "rate limit")));
 console.log(handleError(new Error("boom")));
 console.log(handleError("string"));
 console.log(handleError(null));
-

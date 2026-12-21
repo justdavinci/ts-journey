@@ -65,7 +65,7 @@ function handle(status: Status) {
         //     console.log("failed");
         //     break;
         default:
-            const _exhaustive: never = status; // exhaustiveness check
+            // const _exhaustive: never = status; // exhaustiveness check
     };
 };
 
