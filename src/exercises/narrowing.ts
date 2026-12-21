@@ -197,3 +197,45 @@ console.log(handleError(new ApiError(429, "rate limit")));
 console.log(handleError(new Error("boom")));
 console.log(handleError("string"));
 console.log(handleError(null));
+
+type ChatResponse = {
+    content: string;
+    usage: { inputTokens: number; outputTokens: number };
+};
+
+async function callLLM(prompt: string): Promise<ChatResponse> {
+    await new Promise((r) => setTimeout(r, 100));
+
+    if (prompt === "fail") {
+        throw new Error("rate limit");
+    };
+
+    const chatResponse: ChatResponse = {
+        content: `echo: ${prompt}`,
+        usage: {
+            inputTokens: 12345,
+            outputTokens: 3554
+        }
+    };
+
+    return chatResponse;
+};
+
+async function main() {
+    const res = await callLLM("hello");
+    console.log(res.content);
+    console.log(res.usage.inputTokens);
+
+    try {
+        await callLLM("fail");
+        console.log("no error");
+    } catch(err) {
+        if (err instanceof Error) {
+            console.log(`Error: ${err.message}`);
+        } else {
+            console.log("unknown");
+        }
+    };
+};
+
+main();
