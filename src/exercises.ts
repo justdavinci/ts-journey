@@ -122,4 +122,104 @@ function isUser(x: unknown): x is { name: string; age: number } {
 };
 
 console.log(isUser(15)); // inválido
-console.log(isUser({ name: "John", age: "34" }));
+console.log(isUser({ name: "John", age: 34 }));
+
+
+// 19-12-2026
+// exercise: extracting to-do data from user message;
+
+type Priority = "low" | "medium" | "high";
+
+type Todo = {
+    title: string;
+    priority: Priority;
+    done: boolean;
+};
+
+function parseTodo(input: unknown): Todo | null {
+    if (typeof input === "object" &&
+        input !== null &&
+        "title" in input &&
+        "priority" in input &&
+        "done" in input) {
+            if (typeof input.title === "string" &&
+                (input.priority === "low" ||
+                input.priority === "medium" ||
+                input.priority === "high") &&
+                typeof input.done === "boolean"
+        ) return { title: input.title, priority: input.priority, done: input.done };
+        };
+    
+    return null;
+};
+
+console.log(parseTodo({ title: "Buy milk", priority: "low", done: false }));
+console.log(parseTodo({ title: "Buy milk", priority: "urgent", done: false }));
+console.log(parseTodo({ title: "Buy milk", priority: "low" }));
+console.log(parseTodo({ title: 123, priority: "low", done: false }));
+console.log(parseTodo("not an object"));
+console.log(parseTodo(null));
+
+
+type Role = "user" | "assistant" | "system";
+
+type Message = {
+    role: Role;
+    content: string;
+};
+
+function parseMessages(input: unknown): Message[] | null {
+    if (!Array.isArray(input)) return null;
+    const result: Message[] = [];
+
+    for (const item of input) {
+        if (typeof item === "object" &&
+            item !== null &&
+            "role" in item &&
+            "content" in item &&
+            (item.role === "user" ||
+                item.role === "assistant" ||
+                item.role === "system"
+            ) &&
+            typeof item.content === "string"
+        ) {
+            result.push({ role: item.role, content: item.content });
+        } else {
+            return null;
+        }
+    }
+
+    return result;
+};
+
+console.log(parseMessages([
+  { role: "user", content: "hi" },
+  { role: "assistant", content: "hello" },
+])); // array com 2 mensagens
+
+console.log(parseMessages([
+  { role: "user", content: "hi" },
+  { role: "invalid", content: "x" },
+])); // null
+
+console.log(parseMessages("not an array")); // null
+console.log(parseMessages([]));             // []
+
+// 21-12-2026 completing what lasted from day 5 and finishing day 6.
+class ApiError extends Error {
+    constructor(public status: number, message: string) {
+        super(message);
+    }
+};
+
+function handleError(err: unknown): string {
+    if (err instanceof ApiError) return `API error ${err.status}: ${err.message}`;
+    if (err instanceof Error) return `Error: ${err.message}`;
+    return "unknown error";
+};
+
+console.log(handleError(new ApiError(429, "rate limit")));
+console.log(handleError(new Error("boom")));
+console.log(handleError("string"));
+console.log(handleError(null));
+
