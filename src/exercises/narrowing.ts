@@ -239,3 +239,143 @@ async function main() {
 };
 
 main();
+
+// another exercises to fix my knowledge.
+type Provider = "openai" | "anthropic" | "google";
+
+type LLMResponse = {
+    provider: Provider;
+    content: string;
+    tokens: number;
+};
+
+async function fakeLLM(provider: Provider, prompt: string): Promise<LLMResponse> {
+    await new Promise((r) => setTimeout(r, 100));
+    if (provider === "google" && prompt === "fail") {
+        throw new Error("google rate limit");
+    };
+
+    return {
+        provider,
+        content: `[${provider}] echo: ${prompt}`,
+        tokens: prompt.length * 2,
+    };
+};
+
+// async function compareLLMs(prompt: string): Promise<LLMResponse[] | null> {
+//     const LLMsArray: LLMResponse[] = [];
+//     const LLMsProviders: Provider[] = ["openai", "anthropic", "google"];
+//     let count: number = 0;
+
+//     for (const provider of LLMsProviders) {
+//         try {
+//             const res: Promise<LLMResponse> = await fakeLLM(provider, prompt);
+//             if (count === LLMsProviders.length) return null;
+//             LLMsArray.push(res);
+//         } catch(err) {
+//             if (err instanceof Error) {
+//                 LLMsArray.push(provider, err.message, 0);
+//                 count++;
+//             } else {
+//                 LLMsArray.push(provider, "unknown error", 0);
+//                 count++;
+//             }
+//         };
+//     };
+
+//     return LLMsArray;
+// };
+
+// async function main2() {
+//     const ok = await compareLLMs("hello");
+//     console.log(ok?.length);          // 3
+//     console.log(ok?.map((r) => r.provider)); // ["openai", "anthropic", "google"]
+
+//     const partial = await compareLLMs("fail");
+//     console.log(partial?.length);     // 2
+//     console.log(partial?.map((r) => r.provider)); // ["openai", "anthropic"]
+// };
+
+// main2();
+
+
+async function compareLLMs(prompt: string): Promise<LLMResponse[] | null> {
+    const results = await Promise.allSettled([
+        fakeLLM("openai", prompt),
+        fakeLLM("anthropic", prompt),
+        fakeLLM("google", prompt)
+    ]);
+    // it's going to return status fullfilled and value, or status rejected and reason.
+
+    const LLMsArray: LLMResponse[] = [];
+
+    for (const result of results) {
+        if (result.status === "fulfilled") {
+            LLMsArray.push(result.value);
+        } 
+    };
+
+    return LLMsArray.length === 0 ? null : LLMsArray;
+};
+
+async function main2() {
+    const ok = await compareLLMs("hello");
+    console.log(ok?.length);          // 3
+    console.log(ok?.map((r) => r.provider)); // ["openai", "anthropic", "google"]
+
+    const partial = await compareLLMs("fail");
+    console.log(partial?.length);     // 2
+    console.log(partial?.map((r) => r.provider)); // ["openai", "anthropic"]
+};
+
+main2();
+
+
+async function fakeLLMRace(provider: Provider, prompt: string): Promise<LLMResponse> {
+  const latency = 50 + Math.random() * 250;  // 50–300ms
+  await new Promise((r) => setTimeout(r, latency));
+
+  // 20% of chance to fail
+  if (Math.random() < 0.2) {
+    throw new Error(`${provider} failed`);
+  }
+
+  return {
+    provider,
+    content: `[${provider}] echo: ${prompt}`,
+    tokens: prompt.length * 2,
+  };
+};
+
+type RaceResult = {
+    winner: Provider;
+    content: string;
+    latencyMs: number;
+};
+
+async function raceLLMs(prompt: string): Promise<RaceResult | null> {
+    const initialT: number = Date.now();
+    try {
+        const response = await Promise.any([
+        fakeLLMRace("openai", prompt),
+        fakeLLMRace("anthropic", prompt),
+        fakeLLMRace("google", prompt)
+        ]);
+        const latency = Date.now() - initialT;
+        return ({ winner: response.provider, content: response.content, latencyMs: latency });
+    } catch(err) {
+        if (err instanceof AggregateError) return null;
+        throw err;
+    };
+
+};
+
+async function main3() {
+    const r1 = await raceLLMs("hello");
+    console.log(r1);  // { winner: "openai" | "anthropic" | "google", content: "...", latencyMs: ~150 }
+
+    const r2 = await raceLLMs("hello");
+    console.log(r2);  // winner diferente (aleatório)
+};
+
+main3();
