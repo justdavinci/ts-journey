@@ -27,3 +27,17 @@
 - "narrow down" (verb) vs "narrowing" (noun)
 - "process" (not "proccess")
 - "yesterday" (not "yersterday")
+
+// 12-23-2026
+## Words I struggled with (Day 6)
+- "handle" (not "treat") an array of promises
+- "for loop" (not "loop for")
+- "rejected promise" (not "reject promise")
+- "fulfilled" (not "fullfilled")
+- "whose value" (not "which the value")
+- "on day six" (not "in the day six")
+- "learning project" (not "project of learning")
+- "parallel" — the key word I missed
+
+
+
