@@ -39,5 +39,15 @@
 - "learning project" (not "project of learning")
 - "parallel" — the key word I missed
 
+// 12-24-2026 - Christmas
+## Words I struggled with (Day 8)
+- "explain" (not "explain about")
+- "discuss" (not "discuss about")
+- "retry receiving" (not "retry to receive")
+- "waiting longer" (not "making some wait longer")
+- "exponential" — the key word I missed
+- "resilient" / "restore" — I said "rest", unclear
+- "become" (not "becom") — again
+
 
 
