@@ -379,3 +379,49 @@ async function main3() {
 };
 
 main3();
+
+async function demo() {
+  const p = Promise.resolve("hello");
+  console.log(typeof p);       // "object" —Promise
+  console.log(p);              // Promise { 'hello' }
+
+  const s = await p;
+  console.log(typeof s);       // "string"
+  console.log(s);              // "hello"
+}
+demo();
+
+
+// 12-23-2026 day 7
+async function retryWithBackOff<T>(
+    fn: () => Promise<T>,
+    maxRetries: number
+): Promise<T> {
+    for (let retry = 0; retry < maxRetries; retry++) {
+    try {
+        const value = await fn();
+        return value;
+    } catch(e) {
+        const msg = e instanceof Error ? e.message : "unknown message";
+        console.log(`Error: ${msg}`);
+        if (retry === maxRetries - 1) throw e;
+        await new Promise((r) => setTimeout((r), 100 * 2 ** retry));
+    }
+    }
+};
+
+async function main4() {
+    let attempts = 0;
+    const alwaysFail = async () => {
+    attempts++;
+    throw new Error("always");
+    };
+
+    try {
+    await retryWithBackOff(alwaysFail, 3);
+    } catch (e) {
+    console.log(`attempts: ${attempts}`);  // deve ser 3, não 4
+    }
+};
+
+main4();
